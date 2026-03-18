@@ -1,0 +1,129 @@
+{{define "content"}}
+<div class="post-page">
+    <div class="post-container">
+        <a href="/" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Back to discussions
+        </a>
+
+        <article class="post-full">
+            <div class="post-full-header">
+                <div class="post-categories-row">
+                    {{range .Post.Categories}}
+                    <a href="/?filter=category&value={{.ID}}" class="tag">{{.Emoji}} {{.Name}}</a>
+                    {{end}}
+                </div>
+                <h1 class="post-full-title">{{.Post.Title}}</h1>
+                <div class="post-full-meta">
+                    <a href="/profile/{{.Post.Author.ID}}" class="post-author">
+                        {{if .Post.Author.AvatarURL}}
+                            <img src="{{.Post.Author.AvatarURL}}" alt="" class="author-tiny-avatar">
+                        {{else}}
+                            <span class="author-tiny-avatar avatar-letter-tiny">{{firstLetter .Post.Author.Username}}</span>
+                        {{end}}
+                        <strong>{{.Post.Author.Username}}</strong>
+                    </a>
+                    <span class="meta-sep">&middot;</span>
+                    <time>{{formatTime .Post.CreatedAt}}</time>
+                </div>
+            </div>
+
+            {{if .Post.ImageURL}}
+            <div class="post-full-image">
+                <img src="{{.Post.ImageURL}}" alt="Post image">
+            </div>
+            {{end}}
+
+            <div class="post-full-content">
+                {{nl2br .Post.Content}}
+            </div>
+
+            <div class="post-full-actions">
+                <div class="reaction-group">
+                    <button class="reaction-btn {{if eq .Post.UserReaction 1}}active{{end}}" onclick="react('post', {{.Post.ID}}, 1, this)" title="Like">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+                        <span id="likes-post-{{.Post.ID}}">{{.Post.Likes}}</span>
+                    </button>
+                    <button class="reaction-btn reaction-btn-down {{if eq .Post.UserReaction -1}}active{{end}}" onclick="react('post', {{.Post.ID}}, -1, this)" title="Dislike">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>
+                        <span id="dislikes-post-{{.Post.ID}}">{{.Post.Dislikes}}</span>
+                    </button>
+                </div>
+                {{if and .User (eq .User.ID .Post.UserID)}}
+                <form method="POST" action="/post/delete" class="inline-form" onsubmit="return confirm('Delete this post? This cannot be undone.')">
+                    <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete Post</button>
+                </form>
+                {{end}}
+            </div>
+        </article>
+
+        <section class="comments-section" id="comments">
+            <h2 class="comments-title">
+                {{if .Post.Comments}}
+                    {{len .Post.Comments}} {{if eq (len .Post.Comments) 1}}Comment{{else}}Comments{{end}}
+                {{else}}
+                    Comments
+                {{end}}
+            </h2>
+
+            {{if .User}}
+            <form method="POST" action="/comment" class="comment-form">
+                <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                <div class="comment-form-row">
+                    {{if .User.AvatarURL}}
+                        <img src="{{.User.AvatarURL}}" alt="" class="author-tiny-avatar">
+                    {{else}}
+                        <span class="author-tiny-avatar avatar-letter-tiny">{{firstLetter .User.Username}}</span>
+                    {{end}}
+                    <textarea name="content" placeholder="Share your thoughts..." rows="3" required></textarea>
+                </div>
+                <div class="comment-form-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                </div>
+            </form>
+            {{else}}
+            <div class="login-prompt">
+                <a href="/login">Sign in</a> to join the discussion.
+            </div>
+            {{end}}
+
+            <div class="comments-list">
+                {{range .Post.Comments}}
+                <div class="comment" id="comment-{{.ID}}">
+                    <div class="comment-header">
+                        <a href="/profile/{{.Author.ID}}" class="post-author">
+                            {{if .Author.AvatarURL}}
+                                <img src="{{.Author.AvatarURL}}" alt="" class="author-tiny-avatar">
+                            {{else}}
+                                <span class="author-tiny-avatar avatar-letter-tiny">{{firstLetter .Author.Username}}</span>
+                            {{end}}
+                            <strong>{{.Author.Username}}</strong>
+                        </a>
+                        <span class="meta-sep">&middot;</span>
+                        <time>{{formatTime .CreatedAt}}</time>
+                    </div>
+                    <div class="comment-body">
+                        {{nl2br .Content}}
+                    </div>
+                    <div class="comment-actions">
+                        <button class="reaction-btn reaction-btn-sm {{if eq .UserReaction 1}}active{{end}}" onclick="react('comment', {{.ID}}, 1, this)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                            <span id="likes-comment-{{.ID}}">{{.Likes}}</span>
+                        </button>
+                        <button class="reaction-btn reaction-btn-sm reaction-btn-down {{if eq .UserReaction -1}}active{{end}}" onclick="react('comment', {{.ID}}, -1, this)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                            <span id="dislikes-comment-{{.ID}}">{{.Dislikes}}</span>
+                        </button>
+                    </div>
+                </div>
+                {{else}}
+                <div class="empty-comments">
+                    <p>No comments yet. Be the first to share your thoughts!</p>
+                </div>
+                {{end}}
+            </div>
+        </section>
+    </div>
+</div>
+{{end}}

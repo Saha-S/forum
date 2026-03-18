@@ -1,0 +1,44 @@
+{{define "content"}}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <span class="auth-icon">📖</span>
+            <h1>Join Literary Lions</h1>
+            <p>Become part of our reading community</p>
+        </div>
+
+        {{if .Errors}}
+        <div class="alert alert-error">
+            {{range .Errors}}
+            <p>{{.}}</p>
+            {{end}}
+        </div>
+        {{end}}
+
+        <form method="POST" action="/register" class="auth-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" value="{{.Email}}" placeholder="reader@example.com" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="{{.Username}}" placeholder="YourBookishName" minlength="3" maxlength="20" required>
+                <span class="form-hint">3-20 characters, visible to other members</span>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="At least 6 characters" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="Type it again" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already a member? <a href="/login">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{{end}}

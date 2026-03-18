@@ -1,0 +1,71 @@
+{{define "content"}}
+<div class="profile-page">
+    <div class="profile-header">
+        <div class="profile-avatar-large">
+            {{if .ProfileUser.AvatarURL}}
+                <img src="{{.ProfileUser.AvatarURL}}" alt="{{.ProfileUser.Username}}">
+            {{else}}
+                <span class="avatar-letter-large">{{firstLetter .ProfileUser.Username}}</span>
+            {{end}}
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-name">{{.ProfileUser.Username}}</h1>
+            {{if .ProfileUser.Bio}}
+            <p class="profile-bio">{{.ProfileUser.Bio}}</p>
+            {{end}}
+            <p class="profile-joined">Member since {{.ProfileUser.CreatedAt.Format "January 2006"}}</p>
+            {{if .IsOwnProfile}}
+            <a href="/profile/edit" class="btn btn-secondary btn-sm">Edit Profile</a>
+            {{end}}
+        </div>
+        <div class="profile-stats">
+            <div class="stat">
+                <span class="stat-number">{{.PostCount}}</span>
+                <span class="stat-label">Posts</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{.CommentCount}}</span>
+                <span class="stat-label">Comments</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{.LikesReceived}}</span>
+                <span class="stat-label">Likes Earned</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-posts">
+        <h2 class="section-title">Posts by {{.ProfileUser.Username}}</h2>
+        {{if .Posts}}
+            {{range .Posts}}
+            <article class="post-card post-card-compact">
+                <div class="post-card-body">
+                    <div class="post-card-meta">
+                        <time class="post-time">{{formatTime .CreatedAt}}</time>
+                    </div>
+                    <h3 class="post-card-title">
+                        <a href="/post/{{.ID}}">{{.Title}}</a>
+                    </h3>
+                    <p class="post-card-excerpt">{{truncate .Content 160}}</p>
+                    <div class="post-card-footer">
+                        <div class="post-categories">
+                            {{range .Categories}}
+                            <a href="/?filter=category&value={{.ID}}" class="tag">{{.Emoji}} {{.Name}}</a>
+                            {{end}}
+                        </div>
+                        <div class="post-stats-inline">
+                            <span>👍 {{.Likes}}</span>
+                            <span>💬 {{.CommentCount}}</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {{end}}
+        {{else}}
+            <div class="empty-state">
+                <p>No posts yet.</p>
+            </div>
+        {{end}}
+    </div>
+</div>
+{{end}}

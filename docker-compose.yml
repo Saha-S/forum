@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  forum:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: literary-lions-forum
+    ports:
+      - "8080:8080"
+    volumes:
+      - forum-data:/app/data
+      - forum-uploads:/app/static/uploads
+    environment:
+      - PORT=8080
+      - DB_PATH=/app/data/forum.db
+    restart: unless-stopped
+    labels:
+      - "app.name=literary-lions-forum"
+      - "app.description=Literary Lions Book Club Forum"
+      - "app.version=1.0"
+
+volumes:
+  forum-data:
+    labels:
+      app.name: "literary-lions-forum"
+      app.component: "database"
+  forum-uploads:
+    labels:
+      app.name: "literary-lions-forum"
+      app.component: "uploads"

@@ -1,0 +1,8 @@
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/data/
+/static/uploads/*
+!/static/uploads/.gitkeep
+/forum

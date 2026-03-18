@@ -1,0 +1,63 @@
+{{define "base"}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand">
+                <span class="brand-icon">🦁</span>
+                <span class="brand-text">Literary Lions</span>
+            </a>
+            <div class="nav-search">
+                <form action="/" method="GET" class="search-form">
+                    <input type="text" name="q" placeholder="Search discussions..." value="{{.SearchQuery}}" class="search-input">
+                    <button type="submit" class="search-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    </button>
+                </form>
+            </div>
+            <div class="nav-links">
+                {{if .User}}
+                    <a href="/post/new" class="btn btn-primary btn-sm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                        New Post
+                    </a>
+                    <a href="/profile/{{.User.ID}}" class="nav-avatar" title="{{.User.Username}}">
+                        {{if .User.AvatarURL}}
+                            <img src="{{.User.AvatarURL}}" alt="{{.User.Username}}">
+                        {{else}}
+                            <span class="avatar-letter">{{firstLetter .User.Username}}</span>
+                        {{end}}
+                    </a>
+                    <a href="/logout" class="nav-link nav-link-subtle">Logout</a>
+                {{else}}
+                    <a href="/login" class="nav-link">Sign In</a>
+                    <a href="/register" class="btn btn-primary btn-sm">Join the Club</a>
+                {{end}}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {{template "content" .}}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <p>&copy; 2024 Literary Lions Book Club &mdash; Where every page turns into a conversation.</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
+{{end}}
